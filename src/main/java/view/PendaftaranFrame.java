@@ -1,208 +1,374 @@
 package view;
 
-import config.Database;
+import dao.PendaftaranDAO;
 import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GridLayout;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.awt.GridBagConstraints;
+import java.util.Date;
+import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
 import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.SpinnerDateModel;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import model.DataPendaftaran;
+import model.ItemPilihan;
+import report.LaporanService;
 import report.ReportService;
+import util.UiKit;
 
-/**
- * Frame Pendaftaran (Pertemuan 13, Tahap 6-7).
- * Dibuat murni lewat kode (Java class), tanpa JFrame Form Designer.
- * Kolom indeks 0 pada JTable = id_pendaftaran.
- */
+/** Transaksi Pendaftaran: peserta mendaftar ke kelas (simpan/ubah/hapus), cetak terpilih & cetak semua. */
 public class PendaftaranFrame extends JFrame {
 
-    private static final String SQL_PENDAFTARAN =
-        "SELECT p.id_pendaftaran, ps.nim, ps.nama AS nama_peserta, kls.nama_kelas, "
-        + "krs.nama_kursus, ins.nama AS nama_instruktur, p.tanggal_daftar, "
-        + "p.status AS status_pendaftaran "
-        + "FROM pendaftaran p "
-        + "INNER JOIN peserta ps ON p.id_peserta = ps.id_peserta "
-        + "INNER JOIN kelas kls ON p.id_kelas = kls.id_kelas "
-        + "INNER JOIN kursus krs ON kls.id_kursus = krs.id_kursus "
-        + "INNER JOIN instruktur ins ON kls.id_instruktur = ins.id_instruktur "
-        + "ORDER BY p.id_pendaftaran";
+    private static final String[] STATUS = {"DAFTAR", "AKTIF", "SELESAI", "BATAL"};
 
-    private JTable tblPendaftaran;
-    private DefaultTableModel model;
-    private JButton btnRefresh;
-    private JButton btnCetakTerpilih;
-    private JButton btnCetakSemua;
-    private JButton btnLaporanPembayaran;
-    private JButton btnTutup;
-    private JLabel lblJumlah;
+    private final PendaftaranDAO dao = new PendaftaranDAO();
+
+    private final JComboBox<ItemPilihan> cmbPeserta = new JComboBox<>();
+    private final JComboBox<ItemPilihan> cmbKelas = new JComboBox<>();
+    private final JSpinner spTanggal = new JSpinner(new SpinnerDateModel());
+    private final JComboBox<String> cmbStatus = new JComboBox<>(STATUS);
+
+    private final JButton btnSimpan = UiKit.buatTombol("Simpan", UiKit.BIRU_MUDA);
+    private final JButton btnUbah = UiKit.buatTombol("Ubah", UiKit.BIRU);
+    private final JButton btnHapus = UiKit.buatTombol("Hapus", UiKit.MERAH);
+    private final JButton btnReset = UiKit.buatTombol("Reset", UiKit.ABU);
+    private final JButton btnCetakTerpilih = UiKit.buatTombol("Cetak Terpilih", UiKit.BIRU);
+    private final JButton btnCetakSemua = UiKit.buatTombol("Cetak Semua", UiKit.HIJAU);
+
+    private final JTextField txtCari = new JTextField(18);
+    private final JButton btnCari = UiKit.buatTombol("Cari", UiKit.BIRU);
+    private final JLabel lblJumlah = new JLabel("Total: 0 pendaftaran");
+
+    // Kolom 6 & 7 (id peserta / id kelas) disimpan di model tetapi disembunyikan dari tampilan
+    private final DefaultTableModel model = new DefaultTableModel(
+            new String[]{"ID", "NIM", "Peserta", "Kelas", "Kursus", "Tanggal", "Status",
+                "id_peserta", "id_kelas"}, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+
+        // Tipe kolom agar sorting angka/tanggal benar (bukan urutan teks)
+        @Override
+        public Class<?> getColumnClass(int columnIndex) {
+            switch (columnIndex) {
+                case 0:
+                case 7:
+                case 8:
+                    return Integer.class;
+                case 5:
+                    return java.util.Date.class;
+                default:
+                    return String.class;
+            }
+        }
+    };
+    private final JTable tabel = new JTable(model);
+
+    private int selectedId = -1;
 
     public PendaftaranFrame() {
-        initUI();
-        muatData();
-    }
-
-    private void initUI() {
-        setTitle("SIKURSUS - Data Pendaftaran");
+        setTitle("Transaksi Pendaftaran - SIKURSUS Desktop");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(900, 500);
-        setMinimumSize(new Dimension(780, 400));
+        setSize(980, 640);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
+        add(UiKit.buatHeader("Transaksi Pendaftaran Kursus"), BorderLayout.NORTH);
 
-        // ===== Header =====
-        JPanel pnlHeader = new JPanel(new BorderLayout());
-        pnlHeader.setBackground(new Color(33, 37, 41));
-        pnlHeader.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        spTanggal.setEditor(new JSpinner.DateEditor(spTanggal, "yyyy-MM-dd"));
 
-        JLabel lblJudul = new JLabel("DATA PENDAFTARAN KURSUS");
-        lblJudul.setForeground(Color.WHITE);
-        lblJudul.setFont(new Font("SansSerif", Font.BOLD, 18));
-        JLabel lblSub = new JLabel("Pilih satu baris lalu Cetak Terpilih, atau klik Cetak Semua");
-        lblSub.setForeground(new Color(190, 195, 200));
-        lblSub.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        JPanel isi = new JPanel(new BorderLayout(0, 8));
+        isi.setBorder(BorderFactory.createEmptyBorder(10, 12, 12, 12));
+        isi.add(buatPanelForm(), BorderLayout.NORTH);
+        isi.add(buatPanelData(), BorderLayout.CENTER);
+        add(isi, BorderLayout.CENTER);
 
-        JPanel pnlTeks = new JPanel(new GridLayout(2, 1, 0, 2));
-        pnlTeks.setOpaque(false);
-        pnlTeks.add(lblJudul);
-        pnlTeks.add(lblSub);
-        pnlHeader.add(pnlTeks, BorderLayout.WEST);
-
-        // ===== Toolbar tombol =====
-        JPanel pnlTombol = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-        pnlTombol.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(220, 220, 220)));
-        btnRefresh = new JButton("Refresh");
-        btnCetakTerpilih = new JButton("Cetak Terpilih");
-        btnCetakSemua = new JButton("Cetak Semua");
-        btnLaporanPembayaran = new JButton("Laporan Pembayaran");
-        pnlTombol.add(btnRefresh);
-        pnlTombol.add(btnCetakTerpilih);
-        pnlTombol.add(btnCetakSemua);
-        pnlTombol.add(btnLaporanPembayaran);
-
-        JPanel pnlAtas = new JPanel(new BorderLayout());
-        pnlAtas.add(pnlHeader, BorderLayout.NORTH);
-        pnlAtas.add(pnlTombol, BorderLayout.CENTER);
-        add(pnlAtas, BorderLayout.NORTH);
-
-        // ===== Tabel =====
-        model = new DefaultTableModel(new Object[]{
-            "ID", "NIM", "Peserta", "Kelas", "Kursus", "Instruktur", "Tanggal", "Status"
-        }, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        tblPendaftaran = new JTable(model);
-        tblPendaftaran.setRowHeight(24);
-        tblPendaftaran.setFillsViewportHeight(true);
-        tblPendaftaran.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tblPendaftaran.getTableHeader().setReorderingAllowed(false);
-        tblPendaftaran.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
-
-        int[] lebar = {40, 80, 150, 70, 200, 140, 90, 80};
-        for (int i = 0; i < lebar.length; i++) {
-            tblPendaftaran.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
-        }
-        DefaultTableCellRenderer tengah = new DefaultTableCellRenderer();
-        tengah.setHorizontalAlignment(SwingConstants.CENTER);
-        tblPendaftaran.getColumnModel().getColumn(0).setCellRenderer(tengah);
-        tblPendaftaran.getColumnModel().getColumn(6).setCellRenderer(tengah);
-
-        JScrollPane scroll = new JScrollPane(tblPendaftaran);
-        scroll.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
-        add(scroll, BorderLayout.CENTER);
-
-        // ===== Footer =====
-        JPanel pnlBawah = new JPanel(new BorderLayout());
-        pnlBawah.setBorder(BorderFactory.createEmptyBorder(6, 16, 12, 16));
-        lblJumlah = new JLabel("Total: 0 pendaftaran");
-        lblJumlah.setFont(new Font("SansSerif", Font.BOLD, 13));
-        btnTutup = new JButton("Tutup");
-        pnlBawah.add(lblJumlah, BorderLayout.WEST);
-        pnlBawah.add(btnTutup, BorderLayout.EAST);
-        add(pnlBawah, BorderLayout.SOUTH);
-
-        // ===== Event =====
-        btnRefresh.addActionListener(e -> muatData());
-        btnCetakTerpilih.addActionListener(e -> cetakTerpilih());
-        btnCetakSemua.addActionListener(e -> cetakSemua());
-        btnLaporanPembayaran.addActionListener(e -> new PembayaranFrame().setVisible(true));
-        btnTutup.addActionListener(e -> dispose());
+        pasangEvent();
+        muatPilihan();
+        resetForm();
+        muatTabel();
     }
 
-    private void muatData() {
-        model.setRowCount(0);
-        try (Connection conn = Database.getConnection();
-             PreparedStatement ps = conn.prepareStatement(SQL_PENDAFTARAN);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                model.addRow(new Object[]{
-                    rs.getInt("id_pendaftaran"),
-                    rs.getString("nim"),
-                    rs.getString("nama_peserta"),
-                    rs.getString("nama_kelas"),
-                    rs.getString("nama_kursus"),
-                    rs.getString("nama_instruktur"),
-                    rs.getDate("tanggal_daftar"),
-                    rs.getString("status_pendaftaran")
-                });
+    private JPanel buatPanelForm() {
+        JPanel panel = UiKit.buatPanelForm("Form Pendaftaran");
+        GridBagConstraints g = UiKit.buatConstraints();
+        UiKit.tambahBaris(panel, g, 0, "Peserta", cmbPeserta);
+        UiKit.tambahBaris(panel, g, 1, "Kelas", cmbKelas);
+        UiKit.tambahBaris(panel, g, 2, "Tanggal Daftar", spTanggal);
+        UiKit.tambahBaris(panel, g, 3, "Status", cmbStatus);
+
+        JPanel tombol = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 4));
+        tombol.add(btnSimpan);
+        tombol.add(btnUbah);
+        tombol.add(btnHapus);
+        tombol.add(btnReset);
+        tombol.add(btnCetakTerpilih);
+        tombol.add(btnCetakSemua);
+        g.gridx = 0; g.gridy = 4; g.gridwidth = 2; g.weightx = 1;
+        panel.add(tombol, g);
+        return panel;
+    }
+
+    private JPanel buatPanelData() {
+        JPanel panel = new JPanel(new BorderLayout(0, 6));
+        panel.setBorder(BorderFactory.createTitledBorder("Data Pendaftaran"));
+
+        JPanel filter = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        filter.add(new JLabel("Cari (NIM / peserta / kelas / kursus / status)"));
+        filter.add(txtCari);
+        filter.add(btnCari);
+        panel.add(filter, BorderLayout.NORTH);
+
+        tabel.setRowHeight(24);
+        UiKit.aktifkanSorting(tabel);   // klik header kolom untuk mengurutkan
+        tabel.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabel.getTableHeader().setReorderingAllowed(false);
+        tabel.getTableHeader().setFont(tabel.getTableHeader().getFont().deriveFont(Font.BOLD));
+
+        DefaultTableCellRenderer tengah = new DefaultTableCellRenderer();
+        tengah.setHorizontalAlignment(SwingConstants.CENTER);
+        int[] lebar = {40, 80, 170, 110, 220, 90, 80};
+        for (int i = 0; i < lebar.length; i++) {
+            tabel.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
+        }
+        tabel.getColumnModel().getColumn(0).setCellRenderer(tengah);
+        tabel.getColumnModel().getColumn(5).setCellRenderer(tengah);
+        tabel.getColumnModel().getColumn(6).setCellRenderer(tengah);
+        // sembunyikan kolom id_peserta & id_kelas (data tetap ada di model)
+        tabel.removeColumn(tabel.getColumnModel().getColumn(8));
+        tabel.removeColumn(tabel.getColumnModel().getColumn(7));
+
+        panel.add(new JScrollPane(tabel), BorderLayout.CENTER);
+
+        lblJumlah.setFont(lblJumlah.getFont().deriveFont(Font.BOLD));
+        lblJumlah.setBorder(BorderFactory.createEmptyBorder(2, 6, 4, 6));
+        panel.add(lblJumlah, BorderLayout.SOUTH);
+        return panel;
+    }
+
+    private void pasangEvent() {
+        btnSimpan.addActionListener(e -> simpan());
+        btnUbah.addActionListener(e -> ubah());
+        btnHapus.addActionListener(e -> hapus());
+        btnReset.addActionListener(e -> resetForm());
+        btnCetakTerpilih.addActionListener(e -> cetakTerpilih());
+        btnCetakSemua.addActionListener(e -> LaporanService.cetakSemuaPendaftaran());
+        btnCari.addActionListener(e -> muatTabel());
+        txtCari.addActionListener(e -> muatTabel());
+        tabel.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                isiFormDariTabel();
+            }
+        });
+    }
+
+    // ================= DATA =================
+
+    private void muatPilihan() {
+        cmbPeserta.removeAllItems();
+        cmbKelas.removeAllItems();
+        try {
+            for (ItemPilihan o : dao.findPesertaOpsi()) {
+                cmbPeserta.addItem(o);
+            }
+            for (ItemPilihan o : dao.findKelasOpsi()) {
+                cmbKelas.addItem(o);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(this,
-                "Gagal memuat data pendaftaran: " + ex.getMessage(),
-                "Error", JOptionPane.ERROR_MESSAGE);
+            tampilError("Gagal memuat pilihan peserta / kelas", ex);
+        }
+    }
+
+    private void muatTabel() {
+        model.setRowCount(0);
+        try {
+            List<DataPendaftaran> list = dao.findAll(txtCari.getText());
+            for (DataPendaftaran d : list) {
+                model.addRow(new Object[]{d.getId(), d.getNim(), d.getNamaPeserta(),
+                    d.getNamaKelas(), d.getNamaKursus(), d.getTanggalDaftar(), d.getStatus(),
+                    d.getIdPeserta(), d.getIdKelas()});
+            }
+        } catch (Exception ex) {
+            tampilError("Gagal memuat data pendaftaran", ex);
         }
         lblJumlah.setText("Total: " + model.getRowCount() + " pendaftaran");
     }
 
-    /** Tahap 6-7: ambil id_pendaftaran dari baris terpilih (kolom indeks 0), kirim ke report. */
-    private void cetakTerpilih() {
-        int row = tblPendaftaran.getSelectedRow();
-        if (row == -1) {
-            JOptionPane.showMessageDialog(this,
-                "Pilih satu data pendaftaran terlebih dahulu.");
+    private void simpan() {
+        DataPendaftaran d = bacaForm(-1);
+        if (d == null) {
             return;
         }
-        int idPendaftaran = Integer.parseInt(
-            tblPendaftaran.getValueAt(row, 0).toString());
-        System.out.println("ID terpilih: " + idPendaftaran); // Bukti 6
-        ReportService.cetakPendaftaran(idPendaftaran);
-    }
-
-    /** Cetak semua: kirim seluruh baris tabel ke report (key = nama field di laporan_pendaftaran). */
-    private void cetakSemua() {
-        String[] field = {"id_pendaftaran", "nim", "nama_peserta", "nama_kelas",
-            "nama_kursus", "nama_instruktur", "tanggal_daftar", "status_pendaftaran"};
-        java.util.List<java.util.Map<String, ?>> rows = new java.util.ArrayList<>();
-        for (int i = 0; i < model.getRowCount(); i++) {
-            java.util.Map<String, Object> baris = new java.util.HashMap<>();
-            for (int c = 0; c < field.length; c++) {
-                baris.put(field[c], model.getValueAt(i, c));
-            }
-            rows.add(baris);
+        try {
+            dao.insert(d);
+            JOptionPane.showMessageDialog(this, "Pendaftaran berhasil disimpan.");
+            muatTabel();
+            resetForm();
+        } catch (Exception ex) {
+            tampilError("Gagal menyimpan pendaftaran", ex);
         }
-        ReportService.cetakSemuaPendaftaran(rows);
     }
 
-    // Untuk uji cepat tanpa form lain
+    private void ubah() {
+        if (selectedId == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih data pada tabel terlebih dahulu.");
+            return;
+        }
+        DataPendaftaran d = bacaForm(selectedId);
+        if (d == null) {
+            return;
+        }
+        d.setId(selectedId);
+        try {
+            dao.update(d);
+            JOptionPane.showMessageDialog(this, "Pendaftaran berhasil diubah.");
+            muatTabel();
+            resetForm();
+        } catch (Exception ex) {
+            tampilError("Gagal mengubah pendaftaran", ex);
+        }
+    }
+
+    private void hapus() {
+        if (selectedId == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih data pada tabel terlebih dahulu.");
+            return;
+        }
+        int pilih = JOptionPane.showConfirmDialog(this,
+                "Hapus pendaftaran ID " + selectedId + "?",
+                "Konfirmasi Hapus", JOptionPane.YES_NO_OPTION);
+        if (pilih != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            dao.delete(selectedId);
+            JOptionPane.showMessageDialog(this, "Pendaftaran berhasil dihapus.");
+            muatTabel();
+            resetForm();
+        } catch (Exception ex) {
+            if (UiKit.isConstraintError(ex)) {
+                JOptionPane.showMessageDialog(this,
+                        "Pendaftaran tidak dapat dihapus karena sudah dipakai oleh data Pembayaran.\n"
+                        + "Ubah statusnya menjadi BATAL sebagai gantinya.",
+                        "Tidak Dapat Dihapus", JOptionPane.WARNING_MESSAGE);
+            } else {
+                tampilError("Gagal menghapus pendaftaran", ex);
+            }
+        }
+    }
+
+    private void cetakTerpilih() {
+        int row = UiKit.barisModel(tabel);
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih satu baris pendaftaran terlebih dahulu.");
+            return;
+        }
+        ReportService.cetakPendaftaran((Integer) model.getValueAt(row, 0));
+    }
+
+    // ================= BANTUAN FORM =================
+
+    /** Membaca & memvalidasi form; excludeId = id yang sedang diubah (-1 bila data baru). */
+    private DataPendaftaran bacaForm(int excludeId) {
+        ItemPilihan peserta = (ItemPilihan) cmbPeserta.getSelectedItem();
+        ItemPilihan kelas = (ItemPilihan) cmbKelas.getSelectedItem();
+        if (peserta == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Belum ada data Peserta. Isi Master Peserta terlebih dahulu.");
+            return null;
+        }
+        if (kelas == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Belum ada data Kelas. Isi Master Kelas terlebih dahulu.");
+            return null;
+        }
+        try {
+            if (dao.sudahTerdaftar(peserta.getId(), kelas.getId(), excludeId)) {
+                JOptionPane.showMessageDialog(this,
+                        "Peserta tersebut sudah terdaftar pada kelas yang sama.",
+                        "Data Ganda", JOptionPane.WARNING_MESSAGE);
+                return null;
+            }
+        } catch (Exception ex) {
+            tampilError("Gagal memeriksa data pendaftaran", ex);
+            return null;
+        }
+        DataPendaftaran d = new DataPendaftaran();
+        d.setIdPeserta(peserta.getId());
+        d.setIdKelas(kelas.getId());
+        d.setTanggalDaftar(new java.sql.Date(((Date) spTanggal.getValue()).getTime()));
+        d.setStatus((String) cmbStatus.getSelectedItem());
+        return d;
+    }
+
+    private void pilihItem(JComboBox<ItemPilihan> combo, int id) {
+        for (int i = 0; i < combo.getItemCount(); i++) {
+            if (combo.getItemAt(i).getId() == id) {
+                combo.setSelectedIndex(i);
+                return;
+            }
+        }
+    }
+
+    private void isiFormDariTabel() {
+        int row = UiKit.barisModel(tabel);
+        if (row == -1) {
+            return;
+        }
+        selectedId = (Integer) model.getValueAt(row, 0);
+        pilihItem(cmbPeserta, (Integer) model.getValueAt(row, 7));
+        pilihItem(cmbKelas, (Integer) model.getValueAt(row, 8));
+        Object tgl = model.getValueAt(row, 5);
+        if (tgl instanceof Date) {
+            spTanggal.setValue((Date) tgl);
+        }
+        Object st = model.getValueAt(row, 6);
+        if (st != null) {
+            cmbStatus.setSelectedItem(st.toString());
+        }
+        btnSimpan.setEnabled(false);
+        btnUbah.setEnabled(true);
+        btnHapus.setEnabled(true);
+    }
+
+    private void resetForm() {
+        selectedId = -1;
+        tabel.clearSelection();
+        if (cmbPeserta.getItemCount() > 0) {
+            cmbPeserta.setSelectedIndex(0);
+        }
+        if (cmbKelas.getItemCount() > 0) {
+            cmbKelas.setSelectedIndex(0);
+        }
+        spTanggal.setValue(new Date());
+        cmbStatus.setSelectedIndex(0);
+        txtCari.setText("");
+        btnSimpan.setEnabled(true);
+        btnUbah.setEnabled(false);
+        btnHapus.setEnabled(false);
+    }
+
+    private void tampilError(String pesan, Exception ex) {
+        ex.printStackTrace();
+        JOptionPane.showMessageDialog(this, pesan + ":\n" + ex.getMessage(),
+                "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
     public static void main(String[] args) {
-        java.awt.EventQueue.invokeLater(() -> new PendaftaranFrame().setVisible(true));
+        SwingUtilities.invokeLater(() -> new PendaftaranFrame().setVisible(true));
     }
 }

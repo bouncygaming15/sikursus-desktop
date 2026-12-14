@@ -6,6 +6,7 @@
 package view;
 
 // 1. IMPORT (paling atas, di bawah package)
+import java.awt.PopupMenu;
 import java.net.URL;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
@@ -15,20 +16,27 @@ import util.UserSession;
 import util.WindowManager;
 
 public class DashboardFrame extends javax.swing.JFrame {
+        private final javax.swing.JMenuItem miProfil = new javax.swing.JMenuItem();
 
-    /**
-     * Creates new form DashboardFrame
-     */
+    
     public DashboardFrame() {
         initComponents();
          setLocationRelativeTo(null);
          setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
          
            // Sambungkan menu item ke method event
+    // Menu Transaksi > Kehadiran (Modul Kehadiran)
+    miKehadiran.setText("Kehadiran");
+    miKehadiran.addActionListener(this::miKehadiranActionPerformed);
+    menuTransaksi.add(miKehadiran);
     miPeserta.addActionListener(this::miPesertaActionPerformed);
     miInstruktur.addActionListener(this::miInstrukturActionPerformed);
     miKursus.addActionListener(this::miKursusActionPerformed);
     miKelas.addActionListener(this::miKelasActionPerformed);
+    miLaporanPeserta.addActionListener(e -> report.LaporanService.cetakSemuaPeserta());
+    miLaporanPendaftaran.addActionListener(e -> report.LaporanService.cetakSemuaPendaftaran());
+    miLaporanPembayaran.addActionListener(e -> report.ReportService.cetakPembayaran(
+            java.sql.Date.valueOf("2000-01-01"), java.sql.Date.valueOf("2099-12-31")));
     miPembayaran.addActionListener(this::miPembayaranActionPerformed);
     miLogout.addActionListener(this::miLogoutActionPerformed);
     miTutup.addActionListener(this::miTutupActionPerformed);
@@ -38,9 +46,17 @@ public class DashboardFrame extends javax.swing.JFrame {
         miInstruktur.setIcon(loadIcon("/icons/Instruktur.png"));
         miKursus.setIcon(loadIcon("/icons/Kursus.png"));
         miKelas.setIcon(loadIcon("/icons/Kelas.png"));
-        
+                       // Menu Akun > Profil Saya
+        javax.swing.JMenu menuAkun = new javax.swing.JMenu("Akun");
+        menuAkun.setForeground(java.awt.Color.WHITE);
+        menuAkun.setFont(new java.awt.Font("Segoe UI", 1, 15));
+        miProfil.setText("Profil Saya");
+        miProfil.addActionListener(this::miProfilActionPerformed);
+        menuAkun.add(miProfil);
+        jMenuBar1.add(menuAkun, 3); // sebelum menu Keluar
         applySession();   
     }
+    
     
       // 3. METHOD loadIcon() (letakkan di bawah constructor)
     private ImageIcon loadIcon(String path) {
@@ -97,9 +113,22 @@ public class DashboardFrame extends javax.swing.JFrame {
         System.exit(0);
     }
 }
+   private void miProfilActionPerformed(java.awt.event.ActionEvent evt) {
+    User user = UserSession.getCurrentUser();
+    if (user == null) {
+        JOptionPane.showMessageDialog(this, "Silakan login terlebih dahulu.");
+        return;
+    }
+    final int idUser = user.getIdUser(); // sesuaikan getter, lihat di bawah
+    WindowManager.open(ProfilFrame.class, () -> new ProfilFrame(idUser));
+}
+ private final javax.swing.JMenuItem miKehadiran = new javax.swing.JMenuItem();
    
   private void miPesertaActionPerformed(java.awt.event.ActionEvent evt) {
     WindowManager.open(PesertaJFrame.class, PesertaJFrame::new);
+}
+  private void miKehadiranActionPerformed(java.awt.event.ActionEvent evt) {
+    WindowManager.open(KehadiranFrame.class, KehadiranFrame::new);
 }
 
 private void miInstrukturActionPerformed(java.awt.event.ActionEvent evt) {
@@ -122,8 +151,7 @@ private void miRefreshActionPerformed(java.awt.event.ActionEvent evt) {
     applySession();
 }
 private void miPembayaranActionPerformed(java.awt.event.ActionEvent evt) {
-    JOptionPane.showMessageDialog(this,
-            "Modul Pembayaran sedang dikembangkan pada tahap project berikutnya.");
+    WindowManager.open(PembayaranFrame.class, PembayaranFrame::new);
 }
 
 private void applyMenuTheme() {
@@ -161,6 +189,7 @@ private void applyMenuTheme() {
         menuLaporan = new javax.swing.JMenu();
         miLaporanPeserta = new javax.swing.JMenuItem();
         miLaporanPendaftaran = new javax.swing.JMenuItem();
+        miLaporanPembayaran = new javax.swing.JMenuItem();
         menuKeluar = new javax.swing.JMenu();
         miLogout = new javax.swing.JMenuItem();
         separator = new javax.swing.JMenuItem();
@@ -230,6 +259,9 @@ private void applyMenuTheme() {
         miLaporanPendaftaran.setText("Laporan Pendaftaran");
         menuLaporan.add(miLaporanPendaftaran);
 
+        miLaporanPembayaran.setText("Laporan Pembayaran");
+        menuLaporan.add(miLaporanPembayaran);
+
         jMenuBar1.add(menuLaporan);
 
         menuKeluar.setForeground(new java.awt.Color(255, 255, 255));
@@ -287,8 +319,7 @@ private void applyMenuTheme() {
     }// </editor-fold>//GEN-END:initComponents
 
     private void miPendaftaranActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_miPendaftaranActionPerformed
-        JOptionPane.showMessageDialog(this,
-            "Modul Pendaftaran sedang dikembangkan pada tahap project berikutnya.");
+        WindowManager.open(PendaftaranFrame.class, PendaftaranFrame::new);
     }//GEN-LAST:event_miPendaftaranActionPerformed
 
     /**
@@ -339,6 +370,7 @@ private void applyMenuTheme() {
     private javax.swing.JMenuItem miKelas;
     private javax.swing.JMenuItem miKursus;
     private javax.swing.JMenuItem miLaporanPendaftaran;
+    private javax.swing.JMenuItem miLaporanPembayaran;
     private javax.swing.JMenuItem miLaporanPeserta;
     private javax.swing.JMenuItem miLogout;
     private javax.swing.JMenuItem miPembayaran;

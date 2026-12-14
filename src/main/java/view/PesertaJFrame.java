@@ -40,8 +40,15 @@ public class PesertaJFrame extends javax.swing.JFrame {
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
+
+            // ID bertipe Integer agar sorting angka benar (bukan urutan teks)
+            @Override
+            public Class<?> getColumnClass(int columnIndex) {
+                return columnIndex == 0 ? Integer.class : String.class;
+            }
         };
         tblPeserta.setModel(model);
+        tblPeserta.setAutoCreateRowSorter(true);   // klik header kolom untuk mengurutkan
         tblPeserta.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
     }
 
@@ -508,11 +515,7 @@ try {
     }//GEN-LAST:event_btnCariActionPerformed
 
     private void btncetakSemuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btncetakSemuaActionPerformed
-        try {
-    tblPeserta.print();
-} catch (java.awt.print.PrinterException ex) {
-    JOptionPane.showMessageDialog(this, "Gagal mencetak: " + ex.getMessage());
-}
+        report.LaporanService.cetakSemuaPeserta();
     }//GEN-LAST:event_btncetakSemuaActionPerformed
 
     private void tblPesertaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblPesertaMouseClicked
