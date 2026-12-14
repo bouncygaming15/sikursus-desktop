@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="laporan_kelas" pageWidth="595" pageHeight="842" orientation="Portrait" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="e3809252-ca89-4d48-bc7a-e9f0104eccd9">
+	<style name="hdr" mode="Opaque" backcolor="#D9D9D9" hTextAlign="Center" vTextAlign="Middle" fontName="SansSerif" fontSize="10" isBold="true">
+		<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+	</style>
+	<style name="cell" vTextAlign="Middle" fontName="SansSerif" fontSize="9">
+		<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+	</style>
+	<queryString language="SQL">
+		<![CDATA[SELECT kls.id_kelas, kls.nama_kelas, krs.nama_kursus, ins.nama AS nama_instruktur, kls.tanggal_mulai, kls.kapasitas FROM kelas kls INNER JOIN kursus krs ON kls.id_kursus = krs.id_kursus INNER JOIN instruktur ins ON kls.id_instruktur = ins.id_instruktur ORDER BY kls.nama_kelas ASC]]>
+	</queryString>
+	<field name="nama_kelas" class="java.lang.String"/>
+	<field name="nama_kursus" class="java.lang.String"/>
+	<field name="nama_instruktur" class="java.lang.String"/>
+	<field name="tanggal_mulai" class="java.sql.Date"/>
+	<field name="kapasitas" class="java.lang.Integer"/>
+	<title>
+		<band height="62">
+			<staticText>
+				<reportElement x="0" y="5" width="555" height="26" uuid="15fc372c-0719-41aa-9aea-d4ad740b9ad3"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="16" isBold="true"/>
+				</textElement>
+				<text><![CDATA[LAPORAN DATA KELAS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="32" width="555" height="20" uuid="a41ce87a-780e-4825-8408-5a46c028c755"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[SIKURSUS Desktop - Pemrograman Berorientasi Objek]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="58" width="555" height="1" uuid="923cbaaf-aec8-4cf5-9956-29cd8fd68a08"/>
+			</line>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="24">
+			<staticText>
+				<reportElement style="hdr" x="0" y="0" width="30" height="24" uuid="e40d7475-79fa-4c9f-991b-4c62ed2acb70"/>
+				<text><![CDATA[No]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="hdr" x="30" y="0" width="104" height="24" uuid="8c27639b-b806-41c3-b3ac-9e603e0636f9"/>
+				<text><![CDATA[Nama Kelas]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="hdr" x="134" y="0" width="157" height="24" uuid="a1671d3c-6e85-472e-a196-1e7915537e7a"/>
+				<text><![CDATA[Kursus]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="hdr" x="291" y="0" width="125" height="24" uuid="f43d3212-3493-45df-b7c6-b0a18a9410f6"/>
+				<text><![CDATA[Instruktur]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="hdr" x="416" y="0" width="78" height="24" uuid="224dd27f-75a5-4692-9958-da4836e8e2f7"/>
+				<text><![CDATA[Tanggal Mulai]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="hdr" x="494" y="0" width="61" height="24" uuid="9e8622b1-6e99-431c-9123-e08dfb2dae44"/>
+				<text><![CDATA[Kapasitas]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="22">
+			<textField>
+				<reportElement style="cell" x="0" y="0" width="30" height="22" uuid="09c1c5d7-242d-4935-b074-77dd780f882f"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement style="cell" stretchType="RelativeToTallestObject" x="30" y="0" width="104" height="22" uuid="628443a8-176b-46a4-9ed6-8a25caee6ea1"/>
+				<textElement textAlignment="Left"/>
+				<textFieldExpression><![CDATA[($F{nama_kelas} == null ? "" : $F{nama_kelas})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement style="cell" stretchType="RelativeToTallestObject" x="134" y="0" width="157" height="22" uuid="10fafb1d-588c-425e-8a23-354135ca2841"/>
+				<textElement textAlignment="Left"/>
+				<textFieldExpression><![CDATA[($F{nama_kursus} == null ? "" : $F{nama_kursus})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement style="cell" stretchType="RelativeToTallestObject" x="291" y="0" width="125" height="22" uuid="d0a3eba3-8e02-419f-8f85-b2722e2aa8ff"/>
+				<textElement textAlignment="Left"/>
+				<textFieldExpression><![CDATA[($F{nama_instruktur} == null ? "" : $F{nama_instruktur})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement style="cell" stretchType="RelativeToTallestObject" x="416" y="0" width="78" height="22" uuid="8925de43-7193-4f8d-9fe3-179e52a8fb20"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{tanggal_mulai}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement style="cell" stretchType="RelativeToTallestObject" x="494" y="0" width="61" height="22" uuid="b1e32e2f-0784-4fa6-a108-1ee9715cd16d"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{kapasitas}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="24">
+			<textField>
+				<reportElement x="0" y="4" width="277" height="16" uuid="89c37d6c-c8cf-430a-bfc7-19957f4f6d5f"/>
+				<textElement verticalAlignment="Middle"><font fontName="SansSerif" size="8"/></textElement>
+				<textFieldExpression><![CDATA["Dicetak: " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="277" y="4" width="277" height="16" uuid="b8faee99-9d9d-49f7-a53f-635f3daa9584"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="SansSerif" size="8"/></textElement>
+				<textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="26">
+			<textField>
+				<reportElement x="0" y="6" width="555" height="16" uuid="a8260929-e9d7-4ab9-9462-48dd40f2a59a"/>
+				<textElement verticalAlignment="Middle"><font fontName="SansSerif" size="9" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA["Total data: " + $V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

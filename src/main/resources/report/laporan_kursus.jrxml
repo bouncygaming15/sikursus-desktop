@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="laporan_kursus" pageWidth="595" pageHeight="842" orientation="Portrait" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a51261ec-8e01-4849-8f9d-db55fac64de4">
+	<style name="hdr" mode="Opaque" backcolor="#D9D9D9" hTextAlign="Center" vTextAlign="Middle" fontName="SansSerif" fontSize="10" isBold="true">
+		<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+	</style>
+	<style name="cell" vTextAlign="Middle" fontName="SansSerif" fontSize="9">
+		<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+	</style>
+	<queryString language="SQL">
+		<![CDATA[SELECT id_kursus, kode_kursus, nama_kursus, level, biaya FROM kursus ORDER BY nama_kursus ASC]]>
+	</queryString>
+	<field name="kode_kursus" class="java.lang.String"/>
+	<field name="nama_kursus" class="java.lang.String"/>
+	<field name="level" class="java.lang.String"/>
+	<field name="biaya" class="java.math.BigDecimal"/>
+	<title>
+		<band height="62">
+			<staticText>
+				<reportElement x="0" y="5" width="555" height="26" uuid="2d4dd634-9b8a-4428-b730-73f1941ca636"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="16" isBold="true"/>
+				</textElement>
+				<text><![CDATA[LAPORAN DATA KURSUS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="32" width="555" height="20" uuid="d674b1a0-3849-4dfc-b31c-5f1d0e8d14ee"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[SIKURSUS Desktop - Pemrograman Berorientasi Objek]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="58" width="555" height="1" uuid="6e488e7e-cd7d-444b-8f67-33c848209f87"/>
+			</line>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="24">
+			<staticText>
+				<reportElement style="hdr" x="0" y="0" width="30" height="24" uuid="2e00190d-83a7-49d9-9024-f8e0cee8770e"/>
+				<text><![CDATA[No]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="hdr" x="30" y="0" width="77" height="24" uuid="bae3a5af-977d-4f62-8a4e-91c00ce78378"/>
+				<text><![CDATA[Kode]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="hdr" x="107" y="0" width="244" height="24" uuid="9f3355cc-8391-4b61-aedd-3baf221114e3"/>
+				<text><![CDATA[Nama Kursus]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="hdr" x="351" y="0" width="88" height="24" uuid="fc20c078-c93c-4623-8dd3-aae843518c48"/>
+				<text><![CDATA[Level]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="hdr" x="439" y="0" width="116" height="24" uuid="bc7da4eb-d5a0-429f-8c3d-67ff938018c4"/>
+				<text><![CDATA[Biaya (Rp)]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="22">
+			<textField>
+				<reportElement style="cell" x="0" y="0" width="30" height="22" uuid="4e14e8cd-02d5-476b-a2ab-3a8cbafac0f0"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement style="cell" stretchType="RelativeToTallestObject" x="30" y="0" width="77" height="22" uuid="d124f22f-31b2-4913-848a-d9c0764841e2"/>
+				<textElement textAlignment="Left"/>
+				<textFieldExpression><![CDATA[($F{kode_kursus} == null ? "" : $F{kode_kursus})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement style="cell" stretchType="RelativeToTallestObject" x="107" y="0" width="244" height="22" uuid="e73d73dc-599a-4644-bbb5-a59b77afc0e6"/>
+				<textElement textAlignment="Left"/>
+				<textFieldExpression><![CDATA[($F{nama_kursus} == null ? "" : $F{nama_kursus})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement style="cell" stretchType="RelativeToTallestObject" x="351" y="0" width="88" height="22" uuid="c36b2c05-b463-48a0-8fd8-c13a1ff613fb"/>
+				<textElement textAlignment="Left"/>
+				<textFieldExpression><![CDATA[($F{level} == null ? "" : $F{level})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="#,##0" isBlankWhenNull="true">
+				<reportElement style="cell" stretchType="RelativeToTallestObject" x="439" y="0" width="116" height="22" uuid="dca0e13a-22aa-4959-86e9-2b0d087b276f"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[$F{biaya}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="24">
+			<textField>
+				<reportElement x="0" y="4" width="277" height="16" uuid="ae68ecf2-4796-4be1-add8-e11d65bcf3bb"/>
+				<textElement verticalAlignment="Middle"><font fontName="SansSerif" size="8"/></textElement>
+				<textFieldExpression><![CDATA["Dicetak: " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="277" y="4" width="277" height="16" uuid="a1c86cc1-a3aa-426e-ac60-da85bb8c896d"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="SansSerif" size="8"/></textElement>
+				<textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="26">
+			<textField>
+				<reportElement x="0" y="6" width="555" height="16" uuid="798bacb0-3d45-4070-8f34-b06111203a83"/>
+				<textElement verticalAlignment="Middle"><font fontName="SansSerif" size="9" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA["Total data: " + $V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

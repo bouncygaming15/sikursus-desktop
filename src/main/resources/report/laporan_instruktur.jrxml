@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="laporan_instruktur" pageWidth="595" pageHeight="842" orientation="Portrait" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="def7c379-8a83-44eb-b62d-cc305d3a0fe0">
+	<style name="hdr" mode="Opaque" backcolor="#D9D9D9" hTextAlign="Center" vTextAlign="Middle" fontName="SansSerif" fontSize="10" isBold="true">
+		<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+	</style>
+	<style name="cell" vTextAlign="Middle" fontName="SansSerif" fontSize="9">
+		<box leftPadding="3" rightPadding="3"><pen lineWidth="0.5"/></box>
+	</style>
+	<queryString language="SQL">
+		<![CDATA[SELECT id_instruktur, nama, keahlian, no_hp, email FROM instruktur ORDER BY nama ASC]]>
+	</queryString>
+	<field name="nama" class="java.lang.String"/>
+	<field name="keahlian" class="java.lang.String"/>
+	<field name="no_hp" class="java.lang.String"/>
+	<field name="email" class="java.lang.String"/>
+	<title>
+		<band height="62">
+			<staticText>
+				<reportElement x="0" y="5" width="555" height="26" uuid="634233ae-56a9-4f51-b3f2-4a8b3c3e487f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="16" isBold="true"/>
+				</textElement>
+				<text><![CDATA[LAPORAN DATA INSTRUKTUR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="32" width="555" height="20" uuid="917b155a-eefa-4de2-914d-1bbeeed9fd94"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10"/>
+				</textElement>
+				<text><![CDATA[SIKURSUS Desktop - Pemrograman Berorientasi Objek]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="58" width="555" height="1" uuid="4359585c-7225-4955-ac3e-061e8b2ede2c"/>
+			</line>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="24">
+			<staticText>
+				<reportElement style="hdr" x="0" y="0" width="30" height="24" uuid="2ad19846-607b-48f6-ba97-2ffd1f29ab63"/>
+				<text><![CDATA[No]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="hdr" x="30" y="0" width="148" height="24" uuid="ca5a5e35-3a38-43e1-9994-29ee434c9e98"/>
+				<text><![CDATA[Nama Instruktur]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="hdr" x="178" y="0" width="128" height="24" uuid="2b8e9942-3c94-416e-8c3b-6d9bb1a9a0cf"/>
+				<text><![CDATA[Keahlian]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="hdr" x="306" y="0" width="99" height="24" uuid="a01165be-aa14-46d7-8aa9-c0bbb17ae307"/>
+				<text><![CDATA[No. HP]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="hdr" x="405" y="0" width="150" height="24" uuid="e4bfe7d4-bfa1-4acc-924d-208434209143"/>
+				<text><![CDATA[Email]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="22">
+			<textField>
+				<reportElement style="cell" x="0" y="0" width="30" height="22" uuid="d784ea3c-bdb6-4f9c-b75e-e1cb0cb053f8"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement style="cell" stretchType="RelativeToTallestObject" x="30" y="0" width="148" height="22" uuid="86edbea0-90bc-419b-8300-6333dabaa61e"/>
+				<textElement textAlignment="Left"/>
+				<textFieldExpression><![CDATA[($F{nama} == null ? "" : $F{nama})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement style="cell" stretchType="RelativeToTallestObject" x="178" y="0" width="128" height="22" uuid="bfe99d6f-373c-4b8b-9c84-8ab031f90f9b"/>
+				<textElement textAlignment="Left"/>
+				<textFieldExpression><![CDATA[($F{keahlian} == null ? "" : $F{keahlian})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement style="cell" stretchType="RelativeToTallestObject" x="306" y="0" width="99" height="22" uuid="ce68eb21-2d24-4afd-b7af-259ce9c4e093"/>
+				<textElement textAlignment="Left"/>
+				<textFieldExpression><![CDATA[($F{no_hp} == null ? "" : $F{no_hp})]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement style="cell" stretchType="RelativeToTallestObject" x="405" y="0" width="150" height="22" uuid="aee2947d-b751-4c3f-95b5-e899ee186433"/>
+				<textElement textAlignment="Left"/>
+				<textFieldExpression><![CDATA[($F{email} == null ? "" : $F{email})]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="24">
+			<textField>
+				<reportElement x="0" y="4" width="277" height="16" uuid="36bce63d-b796-4c73-8252-19456d21a044"/>
+				<textElement verticalAlignment="Middle"><font fontName="SansSerif" size="8"/></textElement>
+				<textFieldExpression><![CDATA["Dicetak: " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="277" y="4" width="277" height="16" uuid="3a488759-61f2-456e-9dab-3d14e7187f37"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="SansSerif" size="8"/></textElement>
+				<textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="26">
+			<textField>
+				<reportElement x="0" y="6" width="555" height="16" uuid="fc39e365-2f81-4766-938c-392c40acf6f0"/>
+				<textElement verticalAlignment="Middle"><font fontName="SansSerif" size="9" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA["Total data: " + $V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>
